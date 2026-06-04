@@ -15,7 +15,6 @@ jobs:
           channel: 'stable'
           flutter-version: '3.44.1'
 
-      # No chocolatey overwrite hack required anymore!
       - name: Add MSBuild to PATH
         uses: microsoft/setup-msbuild@v2
 
@@ -30,8 +29,9 @@ jobs:
       - name: Build Installer Package
         run: dart run inno_bundle:build --release
 
+      # Fixed: Points directly to the actual Inno Bundle output directory
       - name: Upload Installer Artifact
         uses: actions/upload-artifact@v4
         with:
           name: TheSilo-Windows-Installer
-          path: inno_bundle/build/
+          path: build/windows/x64/installer/Release/
