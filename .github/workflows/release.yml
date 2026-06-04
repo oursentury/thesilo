@@ -1,20 +1,19 @@
 name: Build The Silo Windows Installer
 on:
   push:
-    branches: [main] # Ensure this matches your production branch name
+    branches: [ main ]
 
 jobs:
   build:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-
-      # 1. Force the exact Flutter engine version from your Linux machine
+      
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: "stable"
-          flutter-version: "3.44.1"
+          channel: 'stable'
+          flutter-version: '3.44.1'
 
       - name: Add MSBuild to PATH
         uses: microsoft/setup-msbuild@v2
@@ -22,24 +21,16 @@ jobs:
       - name: Enable Windows Desktop
         run: flutter config --enable-windows-desktop
 
-      # 2. Prevent asset compilation crashes from missing ignored environment keys
-      - name: Create Dummy Env Files
-        run: |
-          New-Item -Path . -Name ".env.dev" -ItemType "file" -Value "ENV=development"
-          New-Item -Path . -Name ".env.prod" -ItemType "file" -Value "ENV=production"
-
       - name: Clean and Fetch Dependencies
         run: |
           flutter clean
           flutter pub get
 
-      # 3. Leverage your inno_bundle tool to build both the app and the setup wizard
       - name: Build Installer Package
         run: dart run inno_bundle:build --release
 
-      # 4. Save your finalized executable installer file
       - name: Upload Installer Artifact
         uses: actions/upload-artifact@v4
         with:
           name: TheSilo-Windows-Installer
-          path: inno_bundle/build/ # Default output path for inno_bundle wizard
+          path: inno_bundle/build/
