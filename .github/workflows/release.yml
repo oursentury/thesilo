@@ -15,10 +15,7 @@ jobs:
           channel: 'stable'
           flutter-version: '3.44.1'
 
-      # Forces chocolatey to install missing language packs over the broken image cache
-      - name: Install Inno Setup
-        run: choco install innosetup --version=6.7.1 -y --force
-
+      # No chocolatey overwrite hack required anymore!
       - name: Add MSBuild to PATH
         uses: microsoft/setup-msbuild@v2
 
