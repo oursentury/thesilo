@@ -120,3 +120,6 @@ inno_bundle:
   publisher: Seiza LLC
   name: The Silo
   installer_icon: assets/thesilo_logo.ico
+  languages: # 👈 Add these lines here
+    - english
+
