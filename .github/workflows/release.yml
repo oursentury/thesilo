@@ -1,33 +1,45 @@
-name: Build Windows Installer
+name: Build The Silo Windows Installer
 on:
   push:
-    branches: [main]
+    branches: [main] # Ensure this matches your production branch name
 
 jobs:
   build:
-    # This spins up a Windows machine in the cloud to bypass Linux limits
     runs-on: windows-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Flutter
+      # 1. Force the exact Flutter engine version from your Linux machine
+      - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: "stable"
+          flutter-version: "3.44.1"
 
-      - name: Install dependencies
-        run: flutter pub get
+      - name: Add MSBuild to PATH
+        uses: microsoft/setup-msbuild@v2
 
-      - name: Build Windows Binary
-        run: flutter build windows --release
+      - name: Enable Windows Desktop
+        run: flutter config --enable-windows-desktop
 
-      - name: Build Inno Setup Installer
-        run: dart run inno_bundle
+      # 2. Prevent asset compilation crashes from missing ignored environment keys
+      - name: Create Dummy Env Files
+        run: |
+          New-Item -Path . -Name ".env.dev" -ItemType "file" -Value "ENV=development"
+          New-Item -Path . -Name ".env.prod" -ItemType "file" -Value "ENV=production"
 
+      - name: Clean and Fetch Dependencies
+        run: |
+          flutter clean
+          flutter pub get
+
+      # 3. Leverage your inno_bundle tool to build both the app and the setup wizard
+      - name: Build Installer Package
+        run: dart run inno_bundle:build --release
+
+      # 4. Save your finalized executable installer file
       - name: Upload Installer Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: windows-installer
-          path: build/windows/installer/ # Adjust based on where your inno_bundle output is configured
+          name: TheSilo-Windows-Installer
+          path: inno_bundle/build/ # Default output path for inno_bundle wizard
