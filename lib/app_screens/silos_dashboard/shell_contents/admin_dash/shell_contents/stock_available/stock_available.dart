@@ -128,7 +128,6 @@ class _StockAvailableState extends ConsumerState<StockAvailable>
                           ),
                         );
                       }
-                      // --- ADD SEARCH FILTERING HERE ---
                       final filteredItems = inventoryItems.where((item) {
                         final product = referencedProducts.firstWhere(
                           (p) => p.id == item.productId,
@@ -143,7 +142,24 @@ class _StockAvailableState extends ConsumerState<StockAvailable>
                               searchQuery.toLowerCase(),
                             );
                         return matchesSearch;
-                      }).toList();
+                      }).toList()
+                        ..sort((a, b) {
+                          final nameA = referencedProducts
+                                  .firstWhere(
+                                    (p) => p.id == a.productId,
+                                    orElse: () => Product.empty(),
+                                  )
+                                  .name
+                                  .toLowerCase();
+                          final nameB = referencedProducts
+                                  .firstWhere(
+                                    (p) => p.id == b.productId,
+                                    orElse: () => Product.empty(),
+                                  )
+                                  .name
+                                  .toLowerCase();
+                          return nameA.compareTo(nameB);
+                        });
 
                       return Column(
                         spacing: 30,

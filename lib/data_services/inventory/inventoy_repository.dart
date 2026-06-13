@@ -65,19 +65,16 @@ class InventoryRepository {
     );
   }
 
-  /// Real-time stream: Fixed URL limit issue using Array Collections
   Stream<List<InventoryItem>> watchInventory({
     required String companyId,
     String? locationId,
   }) {
-    // 1. Stream the raw inventory rows
     return _supabase
         .schema('api')
         .from('inventories')
         .stream(primaryKey: ['id'])
         .eq('company_id', companyId)
-        .asyncMap((data) async {
-          // 2. Filter by location first (reduces unnecessary lookups)
+        .map((data) {
           var itemsJson = data;
           if (locationId != null && locationId.isNotEmpty) {
             itemsJson = data
@@ -85,45 +82,9 @@ class InventoryRepository {
                 .toList();
           }
 
-          // 3. Hydrate product names manually for sorting
-          final productIds = itemsJson
-              .map((json) => json['product_id'] as String)
-              .toSet()
-              .toList();
-
-          // Early out if there are no products to hydrate
-          if (productIds.isEmpty) {
-            return <InventoryItem>[];
-          }
-
-          // Convert Dart list collection to a Postgres array literal format string: '{uuid,uuid,uuid}'
-          final postgresArrayString = '{${productIds.join(',')}}';
-
-          // Use the filter method with the 'any' operator instead of inFilter
-          final List<dynamic> productsData = await _supabase
-              .schema('api')
-              .from('products')
-              .select('id, name')
-              .filter('id', 'any', postgresArrayString);
-
-          // Create a lookup map: { "prod_id": "Product Name" }
-          final nameLookup = {
-            for (var p in productsData) p['id'] as String: p['name'] as String,
-          };
-
-          // 4. Map to objects and inject the name (if your model supports it)
-          // or just sort based on the lookup map
-          final items = itemsJson
+          return itemsJson
               .map((json) => InventoryItem.fromJson(json))
               .toList();
-
-          items.sort((a, b) {
-            final nameA = nameLookup[a.productId] ?? '';
-            final nameB = nameLookup[b.productId] ?? '';
-            return nameA.toLowerCase().compareTo(nameB.toLowerCase());
-          });
-
-          return items;
         });
   }
 }
