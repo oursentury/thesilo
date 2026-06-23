@@ -69,22 +69,20 @@ class InventoryRepository {
     required String companyId,
     String? locationId,
   }) {
-    return _supabase
+    var query = _supabase
         .schema('api')
         .from('inventories')
         .stream(primaryKey: ['id'])
-        .eq('company_id', companyId)
-        .map((data) {
-          var itemsJson = data;
-          if (locationId != null && locationId.isNotEmpty) {
-            itemsJson = data
-                .where((json) => json['location_id'] == locationId)
-                .toList();
-          }
+        .eq('company_id', companyId);
 
-          return itemsJson
-              .map((json) => InventoryItem.fromJson(json))
-              .toList();
-        });
+    if (locationId != null && locationId.isNotEmpty) {
+      query = query.eq('location_id', locationId);
+    }
+
+    return query.map((data) {
+      return data
+          .map((json) => InventoryItem.fromJson(json))
+          .toList();
+    });
   }
 }

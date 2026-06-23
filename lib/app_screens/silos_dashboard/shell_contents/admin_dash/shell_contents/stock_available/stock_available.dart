@@ -341,26 +341,21 @@ class _StockAvailableState extends ConsumerState<StockAvailable>
                                                 if (locations.isEmpty) {
                                                   return;
                                                 }
-                                                setState(() {
-                                                  if (value != null &&
-                                                      currentLocationId !=
-                                                          value.id) {
+                                                if (value != null) {
+                                                  locationController.value =
+                                                      value;
+                                                  if (currentLocationId !=
+                                                      value.id) {
+                                                    currentLocationId =
+                                                        value.id;
                                                     _filterPopoverController!
                                                         .toggle();
                                                   }
-                                                  if (value != null &&
-                                                      currentLocationId !=
-                                                          value.id) {
-                                                    currentLocationId =
-                                                        value.id;
-                                                  } else {
-                                                    setState(() {
-                                                      _filterPopoverController!
-                                                          .toggle();
-                                                    });
-                                                    currentLocationId = '';
-                                                  }
-                                                });
+                                                } else {
+                                                  locationController.value =
+                                                      null;
+                                                  currentLocationId = '';
+                                                }
                                               },
                                             ),
                                             filter: (query) => locations.where(
