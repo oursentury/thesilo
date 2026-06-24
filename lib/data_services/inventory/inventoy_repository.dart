@@ -55,7 +55,7 @@ class InventoryRepository {
     );
 
     // Ensure your Postgres RPC 'adjust_inventory_with_footprint' exists
-    await _supabase.rpc(
+    await _supabase.schema('api').rpc(
       'adjust_inventory_with_footprint',
       params: {
         'p_inventory_id': inventory.id,
