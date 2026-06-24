@@ -55,7 +55,7 @@ class InventoryRepository {
     );
 
     // Ensure your Postgres RPC 'adjust_inventory_with_footprint' exists
-    await _supabase.rpc(
+    await _supabase.schema('api').rpc(
       'adjust_inventory_with_footprint',
       params: {
         'p_inventory_id': inventory.id,
@@ -69,23 +69,18 @@ class InventoryRepository {
     required String companyId,
     String? locationId,
   }) {
-    return _supabase
+    var query = _supabase
         .schema('api')
         .from('inventories')
         .stream(primaryKey: ['id'])
-        .eq('company_id', companyId)
-        .map((data) {
-          if (locationId != null && locationId.isNotEmpty) {
-            return data
-                .where((json) =>
-                    '${json['location_id']}' == locationId)
-                .map((json) => InventoryItem.fromJson(json))
-                .toList();
-          }
+        .eq('company_id', companyId);
 
-          return data
-              .map((json) => InventoryItem.fromJson(json))
-              .toList();
-        });
+    if (locationId != null && locationId.isNotEmpty) {
+      query = query.eq('location_id', locationId);
+    }
+
+    return query.map((data) {
+      return data.map((json) => InventoryItem.fromJson(json)).toList();
+    });
   }
 }
