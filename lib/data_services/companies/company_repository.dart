@@ -12,6 +12,7 @@ class CompanyRepository {
   Future<Company?> getMyCompany(String companyId) async {
     try {
       final data = await _supabase
+          .schema('api')
           .from('companies')
           .select()
           .eq('id', companyId)
@@ -28,6 +29,7 @@ class CompanyRepository {
   /// This will trigger the SQL function 'set_company_owner_as_admin'
   Future<Company?> createCompany(Company company) async {
     final data = await _supabase
+        .schema('api')
         .from('companies')
         .insert(company.toJson())
         .select()
@@ -43,6 +45,7 @@ class CompanyRepository {
   Future<void> updateCompany(Company company) async {
     try {
       await _supabase
+          .schema('api')
           .from('companies')
           .update(company.toJson())
           .eq('id', company.id);
@@ -81,6 +84,7 @@ class CompanyRepository {
   /// Check if a slug (URL-friendly name) is already taken
   Future<bool> isSlugAvailable(String slug) async {
     final data = await _supabase
+        .schema('api')
         .from('companies')
         .select('slug')
         .eq('slug', slug)
