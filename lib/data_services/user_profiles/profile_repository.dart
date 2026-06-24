@@ -12,6 +12,7 @@ class ProfileRepository {
     if (user == null) return null;
 
     final data = await _supabase
+        .schema('api')
         .from('profiles')
         .select()
         .eq('id', user.id)
@@ -25,6 +26,7 @@ class ProfileRepository {
     required String companyId,
   }) async {
     final List<dynamic> response = await _supabase
+        .schema('api')
         .from('profiles')
         .select()
         .eq('company_id', companyId)
@@ -38,6 +40,7 @@ class ProfileRepository {
     required UserProfile profile,
   }) async {
     await _supabase
+        .schema('api')
         .from('profiles')
         .update(profile.toJson())
         .eq('id', profile.id);
@@ -49,7 +52,7 @@ class ProfileRepository {
     required String targetUserId,
     required String newRole,
   }) async {
-    await _supabase.rpc(
+    await _supabase.schema('api').rpc(
       'update_user_role',
       params: {'target_user_id': targetUserId, 'new_role': newRole},
     );
@@ -59,6 +62,7 @@ class ProfileRepository {
   /// Useful if an admin changes a user's role while they are using the app
   Stream<UserProfile?> watchProfile(String userId) {
     return _supabase
+        .schema('api')
         .from('profiles')
         .stream(primaryKey: ['id'])
         .eq('id', userId)
