@@ -7,6 +7,7 @@ class SettingsRepository {
   Future<CompanySetting?> getCompanySettings(String companyId) async {
     try {
       final data = await _supabase
+          .schema('api')
           .from('company_settings')
           .select()
           .eq('company_id', companyId)
@@ -28,6 +29,7 @@ class SettingsRepository {
   /// We use .upsert() so it creates the row if it's the first time
   Future<void> updateSettings(CompanySetting settings) async {
     await _supabase
+        .schema('api')
         .from('company_settings')
         .upsert(settings.toJson(), onConflict: 'company_id');
   }
@@ -35,6 +37,7 @@ class SettingsRepository {
   /// Useful for showing the company logo or currency throughout the app
   Stream<CompanySetting?> watchSettings(String companyId) {
     return _supabase
+        .schema('api')
         .from('company_settings')
         .stream(primaryKey: ['id'])
         .eq('company_id', companyId)
@@ -47,6 +50,7 @@ class SettingsRepository {
   /// (Useful for the calculation logic we discussed earlier)
   Future<void> updateTaxRate(String companyId, double newRate) async {
     await _supabase
+        .schema('api')
         .from('company_settings')
         .update({'tax_rate': newRate})
         .eq('company_id', companyId);
