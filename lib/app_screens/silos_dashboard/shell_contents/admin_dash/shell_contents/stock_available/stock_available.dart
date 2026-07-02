@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -35,16 +36,27 @@ class _StockAvailableState extends ConsumerState<StockAvailable>
   );
   String currentLocationId = '';
   String searchQuery = '';
+  Timer? _refreshTimer;
 
   @override
   void initState() {
     super.initState();
     _tablePopoverController = FPopoverController(vsync: this);
     _filterPopoverController = FPopoverController(vsync: this);
+    _refreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) {
+        setState(() {
+          ref.invalidate(
+            SharedResources.inventoryFutureProvider(currentLocationId),
+          );
+        });
+      }
+    });
   }
 
   @override
   void dispose() {
+    _refreshTimer?.cancel();
     _tablePopoverController?.dispose();
     super.dispose();
   }
@@ -52,7 +64,7 @@ class _StockAvailableState extends ConsumerState<StockAvailable>
   @override
   Widget build(BuildContext context) {
     final stockAvailableAsync = ref.watch(
-      SharedResources.inventoryStreamProvider(currentLocationId),
+      SharedResources.inventoryFutureProvider(currentLocationId),
     );
     final locationAsync = ref.watch(SharedResources.locationsNotifierProvider);
     final productsAsync = ref.watch(SharedResources.productsNotifierProvider);
@@ -128,6 +140,7 @@ class _StockAvailableState extends ConsumerState<StockAvailable>
                           ),
                         );
                       }
+                      // --- ADD SEARCH FILTERING HERE ---
                       final filteredItems = inventoryItems.where((item) {
                         final product = referencedProducts.firstWhere(
                           (p) => p.id == item.productId,
@@ -142,24 +155,7 @@ class _StockAvailableState extends ConsumerState<StockAvailable>
                               searchQuery.toLowerCase(),
                             );
                         return matchesSearch;
-                      }).toList()
-                        ..sort((a, b) {
-                          final nameA = referencedProducts
-                                  .firstWhere(
-                                    (p) => p.id == a.productId,
-                                    orElse: () => Product.empty(),
-                                  )
-                                  .name
-                                  .toLowerCase();
-                          final nameB = referencedProducts
-                                  .firstWhere(
-                                    (p) => p.id == b.productId,
-                                    orElse: () => Product.empty(),
-                                  )
-                                  .name
-                                  .toLowerCase();
-                          return nameA.compareTo(nameB);
-                        });
+                      }).toList();
 
                       return Column(
                         spacing: 30,
@@ -210,11 +206,13 @@ class _StockAvailableState extends ConsumerState<StockAvailable>
                                   ),
                                 ),
                               ),
-                              FButton.icon(
+                                FButton.icon(
                                 onPress: () {
                                   setState(() {
                                     ref.invalidate(
-                                      SharedResources.inventoryStreamProvider,
+                                      SharedResources
+                                          .inventoryFutureProvider(
+                                          currentLocationId),
                                     );
                                   });
                                 },

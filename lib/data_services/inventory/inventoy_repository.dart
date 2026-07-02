@@ -65,22 +65,36 @@ class InventoryRepository {
     );
   }
 
-  Stream<List<InventoryItem>> watchInventory({
+  /// Fetch all inventory for a company (optionally filtered by location).
+  Future<List<InventoryItem>> getCompanyInventory({
     required String companyId,
     String? locationId,
-  }) {
-    var query = _supabase
-        .schema('api')
-        .from('inventories')
-        .stream(primaryKey: ['id'])
-        .eq('company_id', companyId);
+  }) async {
+    try {
+      var query = _supabase
+          .schema('api')
+          .from('inventories')
+          .select('''
+            *,
+            products!inner (
+              name
+            )
+          ''')
+          .eq('company_id', companyId);
 
-    if (locationId != null && locationId.isNotEmpty) {
-      query = query.eq('location_id', locationId);
+      if (locationId != null && locationId.isNotEmpty) {
+        query = query.eq('location_id', locationId);
+      }
+
+      final data = await query.order(
+        'name',
+        referencedTable: 'products',
+        ascending: true,
+      );
+
+      return (data as List).map((e) => InventoryItem.fromJson(e)).toList();
+    } catch (e) {
+      throw Exception('Failed to load company inventory: $e');
     }
-
-    return query.map((data) {
-      return data.map((json) => InventoryItem.fromJson(json)).toList();
-    });
   }
 }

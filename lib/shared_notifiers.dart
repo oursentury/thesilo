@@ -264,9 +264,8 @@ class InventoryNotifier extends AsyncNotifier<List<InventoryItem>> {
     );
     if (operatingUser == null) return [];
 
-    // Watch the location to ensure we refresh if the manager switches branches
     final location = await ref
-        .watch(SharedResources.locationRepositoryProvider)
+        .read(SharedResources.locationRepositoryProvider)
         .getManagerLocation(operatingUser.id);
 
     final locationId = location.id;
@@ -314,7 +313,7 @@ class LocationFootprintNotifier extends AsyncNotifier<List<ProductFootprint>> {
     );
     if (operatingUser == null) return [];
     final location = await ref
-        .watch(SharedResources.locationRepositoryProvider)
+        .read(SharedResources.locationRepositoryProvider)
         .getManagerLocation(operatingUser.id);
     final locationId = location.id;
     return ref

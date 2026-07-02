@@ -306,22 +306,19 @@ class SharedResources {
     return returns.fold(0.0, (sum, item) => sum + item.totalDebitAmount);
   });
 
-  // The ".family" allows you to pass an argument
-  static final inventoryStreamProvider = StreamProvider.autoDispose
-      .family<List<InventoryItem>, String?>((ref, locationId) async* {
-        final repository = ref.watch(inventoryRepositoryProvider);
-        final operatingUser = await ref.watch(
+  // Future-based inventory fetch by company (optionally filtered by location).
+  static final inventoryFutureProvider = FutureProvider.autoDispose
+      .family<List<InventoryItem>, String?>((ref, locationId) async {
+        final repository = ref.read(inventoryRepositoryProvider);
+        final operatingUser = await ref.read(
           SharedResources.userNotifierProvider.future,
         );
 
-        if (operatingUser?.companyId == null) {
-          yield [];
-          return;
-        }
+        if (operatingUser?.companyId == null) return [];
 
-        yield* repository.watchInventory(
+        return repository.getCompanyInventory(
           companyId: operatingUser!.companyId!,
-          locationId: locationId, // Passed as an input
+          locationId: locationId,
         );
       });
 

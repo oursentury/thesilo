@@ -35,7 +35,7 @@ class _AdjustStockState extends ConsumerState<AdjustStock> {
   Widget build(BuildContext context) {
     final productsAsync = ref.watch(SharedResources.productsNotifierProvider);
     final inventoryAsync = ref.watch(
-      SharedResources.inventoryStreamProvider(_currentlySelectedBranch),
+      SharedResources.inventoryFutureProvider(_currentlySelectedBranch),
     );
     final locationsAsync = ref.watch(SharedResources.locationsNotifierProvider);
     return Form(

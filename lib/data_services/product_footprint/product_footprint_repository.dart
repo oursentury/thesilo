@@ -44,7 +44,7 @@ class FootprintRepository {
       final _ = await supabase.schema('api').rpc(
         'adjust_inventory_and_record_product_footprint_json',
         params: {
-          'p_payload': newFootprint,
+          'p_payload': newFootprint.toJson(),
         },
       ); // Returns the UUID of the created sale
     } catch (e) {
