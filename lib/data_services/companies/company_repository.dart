@@ -9,7 +9,6 @@ class CompanyRepository {
   Future<Company?> getMyCompany(String companyId) async {
     try {
       final data = await _supabase
-          .schema('api')
           .from('companies')
           .select()
           .eq('id', companyId)
@@ -37,7 +36,6 @@ class CompanyRepository {
   Future<void> updateCompany(Company company) async {
     try {
       await _supabase
-          .schema('api')
           .from('companies')
           .update(company.toJson())
           .eq('id', company.id);

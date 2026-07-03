@@ -9,7 +9,6 @@ class LocationRepository {
   Future<List<Location>> getCompanyLocations(String companyId) async {
     try {
       final List<dynamic> data = await _supabase
-          .schema('api')
           .from('locations')
           .select()
           .eq('company_id', companyId)
@@ -24,7 +23,6 @@ class LocationRepository {
   Future<Location?> createLocation(Location location) async {
     try {
       final data = await _supabase
-          .schema('api')
           .from('locations')
           .insert(location.toJson())
           .select()
@@ -39,7 +37,6 @@ class LocationRepository {
   Future<void> updateLocation(Location location) async {
     try {
       await _supabase
-          .schema('api')
           .from('locations')
           .update(location.toJson())
           .eq('id', location.id);
@@ -53,7 +50,6 @@ class LocationRepository {
   Future<void> assignManager(String locationId, String? userId) async {
     try {
       await _supabase
-          .schema('api')
           .from('locations')
           .update({'manager_id': userId})
           .eq('id', locationId);
@@ -66,7 +62,6 @@ class LocationRepository {
   Future<void> deleteLocation(String locationId) async {
     try {
       await _supabase
-          .schema('api')
           .from('locations')
           .delete()
           .eq('id', locationId);
@@ -79,7 +74,6 @@ class LocationRepository {
   /// Useful for dashboards that need to reflect user assignments immediately
   Stream<List<Location>> watchLocations(String companyId) {
     return _supabase
-        .schema('api')
         .from('locations')
         .stream(primaryKey: ['id'])
         .eq('company_id', companyId)
@@ -88,7 +82,6 @@ class LocationRepository {
   Future<Location> getManagerLocation(String userId) async {
     try {
       final data = await _supabase
-          .schema('api')
           .from('locations')
           .select()
           .eq('manager_id', userId)

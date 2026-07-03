@@ -8,8 +8,7 @@ class UserSettingsRepository {
   Future<UserSettings?> getUserSettings(String userId) async {
     try {
       final data = await _supabase
-          .schema('api')
-          .from('user_settings')
+        .from('user_settings')
           .select()
           .eq('user_id', userId)
           .maybeSingle();
@@ -24,8 +23,7 @@ class UserSettingsRepository {
   Future<void> saveSettings(UserSettings settings) async {
     try {
       await _supabase
-          .schema('api')
-          .from('user_settings')
+        .from('user_settings')
           .upsert(settings.toJson());
     } on PostgrestException catch (e) {
       throw Exception('Failed to save settings: ${e.message}');
@@ -37,8 +35,7 @@ class UserSettingsRepository {
   Future<void> updateDefaultLocation(String userId, String locationId) async {
     try {
       await _supabase
-          .schema('api')
-          .from('user_settings')
+        .from('user_settings')
           .update({'default_location_id': locationId})
           .eq('user_id', userId);
     } catch (e) {
